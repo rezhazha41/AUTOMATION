@@ -1,107 +1,128 @@
 # 🔒 AI-Augmented Pentest Orchestrator
 
-Python-based automated penetration testing tool with AI-powered vulnerability analysis and decision making.
+Python-based automated penetration testing tool with AI-powered vulnerability analysis and decision making. This tool uses Python to execute technical commands (scanning, exploiting) while AI acts as the "brain" to analyze context and suggest next steps.
+
+---
+
+## 🇮🇩 Dukungan Bahasa Indonesia
+Program ini mendukung penuh interaksi dalam **Bahasa Indonesia**. 
+- Laporan (HTML/PDF) dibuat dalam Bahasa Indonesia.
+- AI memberikan saran dan analisis dalam Bahasa Indonesia.
+- Interface CLI (Decision Engine) menggunakan instruksi Bahasa Indonesia.
+
+---
 
 ## ⚠️ Legal Disclaimer
 
-**This tool is for authorized security testing only.** Only use on systems you own or have explicit written permission to test. Unauthorized use is illegal.
+**This tool is for authorized security testing only.** Only use on systems you own or have explicit written permission to test. Unauthorized use is illegal. The developers are not responsible for any misuse or damage caused by this tool.
 
-## 🚀 Features
+---
 
-- **Automated Scanning** - Nmap integration with multiple scan modes
-- **AI Analysis** - GPT-4/Gemini powered vulnerability identification
-- **Human-in-the-Loop** - Approval workflow for all exploitation actions
-- **Anti-Hallucination** - Local exploit database validates AI suggestions
-- **Audit Logging** - SQLite database tracks all operations
-- **Report Generation** - Professional HTML/PDF reports
+## 🚀 Fitur Utama
 
-## 📦 Installation
+- **Automated Scanning** - Integrasi Nmap dengan fallback ke Python Socket Scanner jika Nmap tidak tersedia.
+- **AI Analysis** - Didukung oleh GPT-4, Gemini, dan **Perplexity Sonar Pro** untuk identifikasi kerentanan secara real-time.
+- **Human-in-the-Loop** - Workflow persetujuan untuk setiap tindakan eksploitasi berbahaya.
+- **Dukungan Sonar Pro** - Integrasi dengan Perplexity API untuk data kerentanan terbaru dari internet.
+- **Audit Logging** - Database SQLite mencatat setiap operasi untuk keperluan audit.
+- **Report Generation** - Laporan HTML/PDF profesional dalam Bahasa Indonesia.
 
-```bash
-# Clone/navigate to project
-cd d:\PROJECT\AUTOMATION
+---
 
-# Create virtual environment
-python -m venv venv
-venv\Scripts\activate
+## 📦 Instalasi
 
-# Install dependencies
-pip install -r requirements.txt
+1. **Clone Repository**
+   ```bash
+   git clone https://github.com/username/pentest-orchestrator.git
+   cd pentest-orchestrator
+   ```
 
-# Copy and configure environment
-copy .env.example .env
-# Edit .env with your API keys
-```
+2. **Setup Virtual Environment**
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # atau venv\Scripts\activate di Windows
+   ```
 
-## ⚙️ Configuration
+3. **Install Dependensi**
+   ```bash
+   pip install -r requirements.txt
+   pip install -e .
+   ```
 
-Edit `.env` file:
+4. **Konfigurasi Environment**
+   ```bash
+   cp .env.example .env
+   # Edit .env dan masukkan API Key Anda (OpenAI, Gemini, atau Perplexity)
+   ```
+
+---
+
+## ⚙️ Konfigurasi (.env)
 
 ```env
-AI_PROVIDER=openai          # or 'gemini'
-OPENAI_API_KEY=sk-xxx       # Your OpenAI key
-GEMINI_API_KEY=xxx          # Your Gemini key
+AI_PROVIDER=sonar_pro       # openai, gemini, sonar, sonar_pro
+SONAR_API_KEY=pplx-xxx      # API Key Perplexity Anda
 DEFAULT_MODE=recon          # stealth, aggressive, recon
-AUTO_APPROVE=false          # DANGEROUS if true
+AUTO_APPROVE=false          # DANGEROUS jika true
 ```
 
-## 🎯 Usage
+---
 
-### Quick Scan
-```bash
-python -m pentest_ai.cli scan 192.168.1.1 --mode recon
-```
+## 🎯 Penggunaan
 
-### AI Analysis
-```bash
-python -m pentest_ai.cli analyze 192.168.1.1 --mode aggressive
-```
+Tool ini memiliki 12+ perintah utama. Gunakan `pentest-ai --help` untuk detail lengkap.
 
-### Full Workflow
-```bash
-python -m pentest_ai.cli full 192.168.1.1 --mode recon --ports 22,80,443
-```
+### 🛡️ Core Workflow
+- **`full`** 🚀: Workflow lengkap (Scan → Recon → AI → Exploit → Report)
+  ```bash
+  pentest-ai full 192.168.1.1 --mode recon
+  ```
+- **`scan`** 🔍: Scanning network (Otomatis pakai socket scan jika Nmap tidak ada)
+  ```bash
+  pentest-ai scan 192.168.1.1 --ports 1-1000
+  ```
+- **`analyze`** 🧠: Analisis hasil scan menggunakan AI
+  ```bash
+  pentest-ai analyze 192.168.1.1
+  ```
 
-### Show Config
-```bash
-python -m pentest_ai.cli config
-```
+### 🔨 Pentest Tools
+- **`web`** 🌐: Scanning web (WhatWeb, Nikto, Directory Discovery)
+- **`bruteforce`** 🔓: Brute force SSH, FTP, MySQL, dll (Fallback ke Python native)
+- **`enum`** 📋: Enumerasi layanan (SMB, SNMP, LDAP, DNS)
+- **`tools`** 🔧: Cek status 35+ tools pendukung.
 
-## 🏗️ Project Structure
+### ⚡ Exploitation
+- **`exploit`** ⚡: Jalankan exploit manual dari database.
+- **`list-exploits`** 📜: Lihat daftar exploit yang tersedia di database lokal.
+- **`search`** 🔎: Cari exploit di Exploit-DB (searchsploit).
+
+---
+
+## 🏗️ Struktur Proyek
 
 ```
 pentest_ai/
-├── cli.py          # CLI interface (Typer + Rich)
-├── main.py         # Orchestrator
-├── config.py       # Configuration management
-├── scanner.py      # Nmap wrapper
-├── parser.py       # Scan result parser
-├── ai_agent.py     # AI integration (OpenAI/Gemini)
-├── decision.py     # Human-in-the-loop approval
-├── exploit.py      # Exploit execution engine
-├── logger.py       # SQLite audit logging
-├── reporter.py     # Report generation
-└── utils.py        # Utilities
+├── cli.py          # Interface CLI (Typer + Rich)
+├── main.py         # Orchestrator utama
+├── config.py       # Manajemen konfigurasi
+├── ai_agent.py     # Integrasi AI (OpenAI/Gemini/Sonar)
+├── decision.py     # Human-in-the-loop (Bahasa Indonesia)
+├── reporter.py     # Pembuat laporan (Bahasa Indonesia)
+└── ...
 ```
 
-## 🔄 Workflow
+---
 
-1. **Init** - Load config, validate target
-2. **Scan** - Run Nmap reconnaissance
-3. **Parse** - Convert to structured JSON
-4. **Think** - AI analyzes vulnerabilities
-5. **Decide** - User approves/rejects actions
-6. **Act** - Execute approved exploits
-7. **Log** - Record all operations
-8. **Report** - Generate findings report
+## 🛡️ Fitur Keamanan
 
-## 🛡️ Safety Features
+- Semua saran eksploitasi divalidasi dengan database exploit lokal.
+- Perintah berbahaya memerlukan konfirmasi manual.
+- Audit trail lengkap di database SQLite.
+- Export sesi untuk kepatuhan (compliance).
 
-- All exploit suggestions are validated against local database
-- Dangerous commands require explicit confirmation
-- Full audit trail in SQLite database
-- Session export for compliance
+---
 
-## 📄 License
+## 📄 Lisensi
 
-For authorized security testing purposes only.
+Hanya untuk tujuan pengujian keamanan yang sah.
